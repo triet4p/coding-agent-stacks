@@ -18,6 +18,7 @@
 - Added an isolated `palantir/` AI FDE pack with atomic Worker handoffs, dependency-based planning, and scoped opt-in parallel execution. The OMP installer and home sync do not load it.
 - Added Foundry dataset, metric, and release governance rules plus on-demand skills for dataset design, Ontology design, Workshop verification, and release review. FDE briefs carry the applicable guidance to subagents.
 - Added the `codebase-learn-and-docs` skill for re-learning unfamiliar codebases, with staged study notes, interactive UML diagrams, and an optional publishable static docs site.
+- Added `testing.md` discipline plus the `tester` skill with a read-only `check_repo.py` helper (meaningful-test heuristics, mirror, portability, phase-ID, file-budget, and CI-gate checks); `implement-atomic-task` points at it for staged coverage work.
 - Added the `find-skills` skill for discovering and installing agent skills from the open skills ecosystem via the Skills CLI and leaderboard.
 
 ### Changed
