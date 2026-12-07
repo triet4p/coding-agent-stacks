@@ -8,7 +8,7 @@
 * [ ] **Milestone 2:** Second major phase or deliverable.
 
 ## Active Sprints
-* [Sprint 1](docs/sprint-plans/sprint-1.md) - *Status: Not Started*
+* `[Sprint 1](docs/sprint-plans/sprint-1.md)` — template example (links resolve from `docs/` when instantiated); replace with the real sprint link and status.
 
 ## Completed Sprints
 * None yet.

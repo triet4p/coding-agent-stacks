@@ -15,8 +15,9 @@ Turn a slide request into an editable deck that visibly follows the bundled Data
 4. Read `references/image-evidence.md` before adding any screenshot.
 5. Read `references/powerpoint-workflow.md` for a full PPTX, code slides, or batch edits.
 6. Read `references/qa-gates.md` before delivery.
-7. Open 2–3 `assets/example-*.png` and copy their structure (spacing, callout caps, decision strip).
-8. Build editable slides, never a bitmap collage.
+7. Read `references/localization.md` when localizing a finished deck to another language — re-fit layouts, never translate code.
+8. Open 2–3 `assets/example-*.png` and copy their structure (spacing, callout caps, decision strip).
+9. Build editable slides, never a bitmap collage.
 
 ## Type and density
 
