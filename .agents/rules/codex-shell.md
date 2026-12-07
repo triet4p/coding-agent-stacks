@@ -1,4 +1,6 @@
-# Shell Command Execution Rules
+# Codex Shell Command Execution Rules
+
+> !! LƯU Ý: RULE NÀY CHỈ DÙNG KHI CODING AGENT LÀ CODEX, TRONG TRƯƠNG HỢP KO CÓ/KO YÊU CẦU QUYỀN NÀY, HÃY BỎ QUA RULE NÀY
 
 ## Commands that require the external environment
 

@@ -18,6 +18,7 @@
 - Added an isolated `palantir/` AI FDE pack with atomic Worker handoffs, dependency-based planning, and scoped opt-in parallel execution. The OMP installer and home sync do not load it.
 - Added Foundry dataset, metric, and release governance rules plus on-demand skills for dataset design, Ontology design, Workshop verification, and release review. FDE briefs carry the applicable guidance to subagents.
 - Added the `codebase-learn-and-docs` skill for re-learning unfamiliar codebases, with staged study notes, interactive UML diagrams, and an optional publishable static docs site.
+- Added the `find-skills` skill for discovering and installing agent skills from the open skills ecosystem via the Skills CLI and leaderboard.
 
 ### Changed
 
@@ -45,3 +46,5 @@
 - Delegated planning to the async `plan` subagent with no Main content verification; every `task-advisor` consultation now needs explicit user approval, and Main must not resolve diagnostics by guess.
 - Unified `task-advisor` on a single model (`openai-codex/gpt-6.2-sol:high`); removed the lower-tier advisor path.
 - Hardened the advisor approval ask: Main presents its own hypothesis, tried evidence, and necessity level so refusal is informed, with a stated fallback on denial.
+- Scoped `codex-shell.md` to Codex agents only, with an explicit skip note for other runtimes.
+- Retuned worker, scout, and reviewer assignments to their current effective configurations.

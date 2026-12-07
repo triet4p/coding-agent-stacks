@@ -1,7 +1,7 @@
 ---
 name: bronze-task
 description: Procedural sprint worker for known procedures, templates, verification, and docs; stops on uncertainty, never invents design or root cause.
-model: opencode-go/mimo-v2.6-flash:high
+model: opencode-go/mimo-v2.6-flash:medium
 blocking: false
 ---
 

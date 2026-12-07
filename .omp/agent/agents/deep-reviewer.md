@@ -1,7 +1,7 @@
 ---
 name: deep-reviewer
 description: Read-only end-of-sprint differential reviewer of all per-task evidence gates; hunts cross-task risks without repeating passed checks.
-model: opencode-go/glm-5.3-flash:high
+model: opencode-go/glm-5.3-flash:max
 blocking: false
 ---
 

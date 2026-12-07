@@ -1,7 +1,7 @@
 ---
 name: scout
 description: Short-lived read-only evidence gatherer for one Main-assigned bounded question; returns cited facts, never diagnoses.
-model: opencode-go/mimo-v2.6-flash:high
+model: openai-codex/gpt-6-luna:medium
 blocking: false
 tools: [read]
 ---
