@@ -50,3 +50,4 @@
 - Scoped `codex-shell.md` to Codex agents only, with an explicit skip note for other runtimes.
 - Retuned worker, scout, and reviewer assignments to their current effective configurations.
 - Shortened the `omp-subagent-flows` entrypoint with mandatory read triggers, moving procedures to focused references.
+- Allowed Main to apply owner-directed small plan edits directly (or edits fully predicted in an owner-approved option); the `plan` subagent is only spawned when the rest of the sprint needs real re-reasoning.
