@@ -30,7 +30,7 @@ Capture:
 
 ### 2. Write the file
 
-Create the global `~/.agents/reviews/` directory if it does not exist, and write one new file per issue. Reviews are global across projects so patterns spanning repositories stay in one place. Never edit or delete an existing review file.
+Create the global `~/.agents/reviews/` directory if it does not exist. Before writing, list the directory and check for the same issue; if it exists, correct its metadata instead of writing a duplicate. Reviews are global across projects so patterns spanning repositories stay in one place. Never delete a review file.
 
 **Filename:** `<agent>-<project>-YY_MM_DD_HH_MM_SS.md` where `<agent>` is the coding agent that observed the issue (`omp`, `codex`, `gemini`, `claude`, …), lowercased; `<project>` is a short lowercase slug of the repository or project name (no spaces, e.g. `coding-agent-stacks`); and the timestamp is when the issue was observed (local time of the session).
 
@@ -55,4 +55,4 @@ Expected: <the desired behavior>
 - **Scope:** Name the exact skill and section — "omp-subagent-flows skill, progress-timer probe wording" not "the flow".
 - **Detail:** Describe what you observed — the concrete behavior, message, or outcome. One issue per file; split distinct observations.
 - **Expected:** Describe the behavior you wanted, concretely enough that a future edit can implement it — not generic wishes.
-- The log is append-only. If an issue is later fixed, leave the review file in place.
+- Detail, Scope and Expected are immutable once written. Metadata fields (From, Datetime, Project, Session) may be corrected, but only with user-supplied values — never invent them. If an issue is later fixed, leave the review file in place.
