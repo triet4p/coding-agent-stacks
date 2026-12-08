@@ -52,6 +52,7 @@ Work through the stages interactively with the user (one flow at a time, or acro
    - Read the actual implementation files from entry boundary down to storage/output.
    - Explain clearly in the user's preferred language: **Why it exists → Step-by-step code path → Notable engineering patterns**.
    - Answer follow-up deep-dives (e.g., auth modes, data secrecy boundaries, dual write paths) by inspecting the actual branching code and adding dedicated appendix notes or a visual diagram ([trust-boundary-diagram.html](./resources/uml-templates/trust-boundary-diagram.html)).
+   - **Note pattern (enforced):** open each flow with a plain-language business scenario containing no identifiers; state the business act first in every step and put code references only as trailing lookup anchors (e.g. `(mã: path:line)` in Vietnamese notes). Leading with `CamelCase` names or error-code bullets is the anti-pattern — it forces a reader complaint and a full rewrite.
 2. Create an interactive **Sequence Diagram** ([sequence-diagram.html](./resources/uml-templates/sequence-diagram.html)) for the primary backbone stage (and any dense cross-service stage) showing lifelines, return paths, and `alt`/`opt` branches.
 3. Persist every explained flow into `docs/learn/stage-<N>-notes.md` and keep the progress table in `docs/learn/README.md` updated.
 
