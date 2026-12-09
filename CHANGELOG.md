@@ -56,4 +56,4 @@
 - Promoted the planner small-edit exception to a standalone entrypoint rule so Main sees it at the spawn decision instead of inside the planning reference.
 - Made progress communication one-way schema yield: protocol signals (`ready_for_review`, advisor requests, state changes) and matching replies all use the reply schema; free-text chatter forbidden, workers never pull Main's state.
 - Scoped rule reads to the expensive roles only (`plan`, `gold-task`, `deep-reviewer`, `researcher`; `scout`/`task-advisor` read no rules files): each carries its set inline in its own agent definition, no central table. All other roles keep blanket reads.
-- Loosened `scout`/`task-advisor` discovery: scout may widen one hop to chase in-scope references, advisor may self-fetch cited files and symbols when the pack is thin; live state and unnamed histories stay off-limits.
+- Loosened `scout`/`task-advisor` discovery: scout may use every read tool (`history://`, `agent://`, logs, trajectories) to chase its question; advisor may self-fetch cited files and symbols when the pack is thin, with live state and unnamed histories still off-limits for the advisor.
