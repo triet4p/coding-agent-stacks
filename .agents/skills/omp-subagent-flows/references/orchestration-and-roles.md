@@ -29,6 +29,18 @@ Planning delegation is automatic, not a routing ask. Obsolete `task`/`hard-task`
 - Scouts are short-lived, read-only evidence gatherers; dispatch only when the diagnostic pass identifies a missing fact, under `scout.md`. They never diagnose, implement or spawn.
 - `designer` is outside this flow and is invoked only on explicit user request.
 
+## Role read scopes
+
+Each role reads only its set below (plus any rule or skill the brief names). Flow roles additionally read their assigned flow references when the entrypoint trigger applies. When a rule file is added, renamed, or gains a new audience, update this table in the same commit.
+
+- `plan`: `skill://manage-plans`; rules `docs-sync`, `changelog`, `markdown`, `workspace`, `git`. Never implementation rules (`coding-conventions`, language/runtime rules) or `subagent-routing`.
+- `bronze-task`, `silver-task`, `gold-task` (including the checkpoint-only executor): `skill://implement-atomic-task`; rules: the brief-named conventions file (else `coding-conventions`), `testing`, `docs-sync`, `git`, `workspace`; a language/runtime rule only when the brief's repository uses it. Never `subagent-routing`.
+- `evidence-reviewer`, `deep-reviewer`: `evidence-review-cycle.md` plus assigned gate references; rules `testing`, `coding-conventions` (file budget, portability, phase-ID checks), `docs-sync`. Never implementation or routing rules.
+- `scout`: the brief plus the assigned `read_scope` only; no rules files. Never `history://`, `agent://`, logs, or trajectories.
+- `task-advisor`: the bounded request plus the paired `scout_pack` only; no rules files.
+- `researcher`: rules `workspace`, `markdown` (plus brief-named domain references). Never implementation or routing rules. Spawned `bronze-task` children read the worker set above.
+- `designer`: rules `coding-conventions`, `markdown`, `workspace` (plus brief-named references). Never routing rules.
+
 ## Dispatch and result acceptance
 
 Brief a fresh worker with task/attempt IDs, criteria, scope, route/gates, role/basis, conventions path, relevant history and explicit repository/Git/worktree/ref or non-project output root. State commit permission or its absence. For an assigned review include cycle/round and `evidence-review-cycle.md`; worker stays active at `ready_for_review`. Require a summary only for assigned gates or meaningful evidence preservation; specify its repository-local path. Keep the task `[~]` until criteria and gates are met.

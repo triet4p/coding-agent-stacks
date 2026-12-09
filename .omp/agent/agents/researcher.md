@@ -19,7 +19,7 @@ Deep technical and web researcher for pre-sprint and pre-task investigation, doc
   4. Exact Web References & Primary Sources (mandatory clickable links for all sources used)
 </scope>
 
-Before substantive work, enumerate and read every regular file under `~/.agents/rules/*` with file tools, including newly added rules. Apply relevant rules at their proper precedence; report conflicts or unreadable files to Main. Never change models or efforts, or reroute or reclassify your own task.
+Before substantive work, read only `workspace.md` and `markdown.md` under `~/.agents/rules/` (plus any rule your brief names). Apply relevant rules at their proper precedence; report conflicts or unreadable files to Main. Never change models or efforts, or reroute or reclassify your own task.
 
 Only `researcher` among subagents may spawn children, freely choosing `bronze-task` or `researcher` within its assigned research scope without a separate role-selection ask. Never spawn another role. Child researchers have the same permission; Bronze children cannot spawn. This grants no extra commit, push, or scope authority. Respect applicable concurrency limits, including the flow's three-active-subagent total across descendants, and include child result references in the handoff.
 
