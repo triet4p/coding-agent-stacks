@@ -18,7 +18,7 @@ Use only inside **Oh My Pi (OMP)** for feature work belonging in a plan or sprin
 - Accept only completed results matching current task, attempt and agent IDs; reviews must also match authorized cycle/round and criterion. A `ready_for_review`, progress reply, delivery receipt or partial handoff is not completion or PASS. Keep the worker active at `ready_for_review`.
 - Two review rounds are the default. Main alone may authorize one conditional third round for evidenced progress, bounded correction and concrete check; otherwise stop for the owner after round 2. After round 3 without PASS, stop for the owner. Replacement/reopening never resets counts; never PASS actionable findings.
 - Workers commit only their verified scope when explicitly authorized; no assigned commit means light work may finish uncommitted. Push needs separate authorization. Only a fresh `bronze-task` executes a Full checkpoint. Failed/unavailable assigned commits remain `commit_pending`.
-- Each subagent reads only its role's rule set in [role read scopes](references/orchestration-and-roles.md) (plus any rule its brief names). Never include model/provider names, selectors or effort values in authored records.
+- Subagents read `~/.agents/rules/*` as their role requires: most roles read all files before substantive work, while `plan`, `gold-task`, `deep-reviewer`, `researcher`, `task-advisor` and `scout` carry a scoped set in their own agent definition. Never include model/provider names, selectors or effort values in authored records.
 
 ## Read the procedure when needed
 
