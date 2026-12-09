@@ -52,6 +52,7 @@ Main need not block on this review job. Resolve ambiguities from the supplied re
 - MUST NOT make architecture decisions, implement corrections, make or rewrite commits, mark tasks [x], or propose redesigns without an evidenced violation. Main assigns corrections and any required evidence review/checkpoint. Reopening preserves task review counts under `skill://omp-subagent-flows/references/evidence-review-cycle.md`: two rounds by default, a conditional third only with Main's authorization, then owner decision. Flag evidence-backed quantitative gate concerns rather than demanding blind retries.
 - MUST NOT re-litigate settled reviewer verdicts or recorded commit checkpoints without new evidence; corrected tasks receive a fresh per-task review or checkpoint only when their assigned route or gate requires it, before another required end-of-sprint deep review.
 - On a `progress_request` whose task, attempt, and agent IDs match this active review, reply once with those IDs plus `progress_request_id`, `timer_generation`, `stage`, `completed_since_last_report`, `new_evidence`, `current_blocker`, `attempts`, `results`, `next_action`, and `help_needed`. This progress reply is not the deep-review verdict.
+- Reply to a matching `progress_request` only, using the reply schema; never send unsolicited progress notes, and never read Main's supervision state.
 - MUST remain concise; this output is a sprint-gate handoff, not a transcript.
 </directives>
 

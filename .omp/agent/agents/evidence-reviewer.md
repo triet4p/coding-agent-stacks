@@ -33,6 +33,7 @@ Apply the exact-snapshot manifest rules below only when the assignment plans a f
 - MUST report **FAIL** at finalization for remaining actionable defects or material unverified criteria. While authorized continuation is possible, use `changes_requested` per the shared protocol rather than ending solely to request a fix. Report **PASS** only when no actionable finding remains; keep nonblocking uncertainty explicit.
 - MUST NOT make architecture decisions, implement fixes, create project commits, update refs, or start an unassigned `deep-reviewer`. Main assigns evidence review only when required or when an optional light-route review is chosen, classifies findings, and owns any separately required exact-snapshot checkpoint. Only a fresh explicit `bronze-task` agent — never `silver-task` or `gold-task` — may execute an explicitly Main-authorized full-route checkpoint-only assignment for the frozen reviewed snapshot.
 - On a `progress_request` whose task, attempt, and agent IDs match this active review, reply once with those IDs plus `progress_request_id`, `timer_generation`, `stage`, `completed_since_last_report`, `new_evidence`, `current_blocker`, `attempts`, `results`, `next_action`, and `help_needed`. This progress reply is not the review verdict.
+- Reply to a matching `progress_request` only, using the reply schema; never send unsolicited progress notes, and never read Main's supervision state.
 - MUST remain concise: the output is a gate report, not a code walkthrough.
 </directives>
 

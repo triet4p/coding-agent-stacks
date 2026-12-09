@@ -54,3 +54,4 @@
 - Added an enforced stage-notes pattern to `codebase-learn-and-docs`: business scenario first, code references only as trailing lookup anchors; leading with identifiers is named as the anti-pattern.
 - Relaxed `log-review` append-only rule: metadata fields may be corrected with user-supplied values, and existing issues must be checked before writing to avoid duplicates.
 - Promoted the planner small-edit exception to a standalone entrypoint rule so Main sees it at the spawn decision instead of inside the planning reference.
+- Made progress communication one-way schema yield: reports only on matching requests or state changes, 30-minute heartbeat cap while blocked, no unsolicited notes, workers never pull Main's state.
