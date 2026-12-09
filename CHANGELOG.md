@@ -53,3 +53,4 @@
 - Allowed Main to apply owner-directed small plan edits directly (or edits fully predicted in an owner-approved option); the `plan` subagent is only spawned when the rest of the sprint needs real re-reasoning.
 - Added an enforced stage-notes pattern to `codebase-learn-and-docs`: business scenario first, code references only as trailing lookup anchors; leading with identifiers is named as the anti-pattern.
 - Relaxed `log-review` append-only rule: metadata fields may be corrected with user-supplied values, and existing issues must be checked before writing to avoid duplicates.
+- Promoted the planner small-edit exception to a standalone entrypoint rule so Main sees it at the spawn decision instead of inside the planning reference.
