@@ -14,7 +14,7 @@
 
 - **Workflow and required gates:** `light` / `full`; <only the assigned review/checkpoint/deep-review and commit boundary, or `None`>
 - **Task family and assignment basis:** <dispatch-known family/history and the user's selected role or scoped routing authority>
-- **Assigned role/tier:** `bronze-task` / `silver-task` / `gold-task`; corresponding tier
+- **Assigned role:** `worker` or `operator` (procedure)
 - **Selection reason:** <concise fit to this task>
 - **Relevant history refs:** <compact exact refs or `None`; never invent references>
 

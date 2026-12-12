@@ -4,8 +4,7 @@ Applies to every implementation worker and reviewer, in every project. A project
 
 ## File budget
 
-- Soft cap ~800 lines per source file; hard cap ~1500. New files must land under the soft cap.
-- Files already over the cap are grandfathered: frozen, never refactored for size alone. Edits to them must not grow them — put new concerns in new files, shrink opportunistically while touching them for other reasons. Never append a new concern to a grandfathered file.
+- New and previously compliant source files must stay at or below 800 lines. Existing files above 800 may not grow; split new concerns out. Never introduce a file above the 1500-line hard limit. Existing oversized files are grandfathered, not refactored for size alone. Compare against the assigned base, not the last edit.
 - Measure with `wc -l`. Generated files and fixture data are excluded but must be marked as generated or live under a fixtures path.
 
 ## Phase-agnostic code
@@ -23,6 +22,10 @@ Exception: quoting a historical identifier verbatim for back-compat (migration s
 
 - No absolute or machine-specific paths in code, tests, or checked-in config. Paths are relative to the repo root, passed as arguments, or read from environment/config.
 - No scratch directories outside the workspace (see `workspace.md`); no hardcoded usernames, home directories, or system temp paths.
+
+## Project tooling
+
+Use the project’s own language, formatter, type and test settings. For new Python projects prefer uv, Ruff, Pyright, annotated APIs and pytest.
 
 ## Conventions file
 

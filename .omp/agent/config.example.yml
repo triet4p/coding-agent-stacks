@@ -41,8 +41,8 @@ task:
   agentPrewalk: {}
   agentModelOverrides:
     reviewer: openai-codex/gpt-5.6-sol:medium
-    bronze-task: opencode-go/beam-free:high
-    silver-task: opencode-go/hy4-flash-free:high
+    operator: opencode-go/beam-free:high
+    worker: opencode-go/hy4-flash-free:high
     researcher: openai-codex/gpt-6.1-terra:high
   softRequestBudget: 0
   maxRecursionDepth: 1

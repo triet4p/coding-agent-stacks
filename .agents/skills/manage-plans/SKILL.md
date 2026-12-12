@@ -10,6 +10,8 @@ Use plans for large tasks, features, or bugs that need durable scope and sequenc
 
 ## Workflow
 
+For plan-only requests, Main checks the returned document against named sources and acceptance criteria, then hands off and stops. Neither Main nor planner scaffolds code, runs build/lint/probes or changes toolchains. Record uncertain mechanics as risks for a later authorized worker. Identify pending cutovers and outputs or harnesses they retire before scheduling dependent work.
+
 ### 1. Create or Update Global Plan file
 
 - **File Location:** `docs/PLAN.md`

@@ -128,6 +128,33 @@ if ($UsePresetConfig) {
 }
 
 
+# Retire only known superseded payload paths, never arbitrary destination files.
+$retiredPaths = @(
+    '.agents/rules/changelog.md'
+    '.agents/rules/codex-shell.md'
+    '.agents/rules/markdown.md'
+    '.agents/rules/omp-shell.md'
+    '.agents/rules/python.md'
+    '.agents/skills/omp-subagent-flows/references/scout.md'
+    '.agents/skills/omp-subagent-flows/references/task-advisor.md'
+    '.omp/agent/agents/bronze-task.md'
+    '.omp/agent/agents/gold-task.md'
+    '.omp/agent/agents/scout.md'
+    '.omp/agent/agents/silver-task.md'
+    '.omp/agent/agents/task-advisor.md'
+)
+foreach ($relativePath in $retiredPaths) {
+    $destination = Join-Path $destinationHome $relativePath
+    if (Test-Path -LiteralPath $destination -PathType Leaf) {
+        $conflicts += $destination
+        $plan += [pscustomobject]@{
+            Source = $null
+            Destination = $destination
+            RelativePath = $relativePath
+            Exists = $true
+        }
+    }
+}
 if ($conflicts.Count -gt 0 -and -not $Force) {
     throw ("Existing files differ; nothing was installed. Use -Force to back up and replace them:`n" + ($conflicts -join "`n"))
 }
@@ -137,7 +164,9 @@ $installed = 0
 $backedUp = 0
 foreach ($entry in $plan) {
     $action = 'Install file'
-    if ($entry.Exists) {
+    if ($null -eq $entry.Source) {
+        $action = 'Move retired file to backup'
+    } elseif ($entry.Exists) {
         $action = 'Back up and replace file'
     }
     if ($PSCmdlet.ShouldProcess($entry.Destination, $action)) {
@@ -147,10 +176,15 @@ foreach ($entry in $plan) {
             $backupRoot = Join-Path (Join-Path $destinationHome $parts[0]) '.install-backups'
             $backup = Join-Path (Join-Path $backupRoot $backupId) $parts[1]
             [System.IO.Directory]::CreateDirectory((Split-Path -Parent $backup)) | Out-Null
-            Copy-Item -LiteralPath $entry.Destination -Destination $backup
+            if ($null -eq $entry.Source) {
+                Move-Item -LiteralPath $entry.Destination -Destination $backup
+            } else {
+                Copy-Item -LiteralPath $entry.Destination -Destination $backup
+            }
             Write-Host "Backup: $backup"
             $backedUp++
         }
+        if ($null -eq $entry.Source) { continue }
         [System.IO.Directory]::CreateDirectory((Split-Path -Parent $entry.Destination)) | Out-Null
         Copy-Item -LiteralPath $entry.Source -Destination $entry.Destination -Force
         $installed++
@@ -158,7 +192,7 @@ foreach ($entry in $plan) {
 }
 
 if ($WhatIfPreference) {
-    Write-Host "Preview: $($plan.Count) file(s) need installation; no files changed."
+    Write-Host "Preview: $($plan.Count) file(s) need installation or retirement; no files changed."
 } else {
     Write-Host "Installed $installed file(s); backed up $backedUp file(s). Destination: $destinationHome"
 }
