@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added the `drawio` protocol-1 verifier plugin (`plugins/drawio/`, DRAWIO-001 duplicate-cell-id-per-page check), transferred from aw-swe; consumed via `aw-swe plugin test` or copied into a project's `.swe/plugins/drawio/`.
 - Added the `agent-workflow` coordination skill and the `aw-swe-implement-atomic-task` worker slice (portable scope/criteria/route/authority contract, Light/Full gates, receipt-carrier evidence, pilot recipe and rollback), transferred from aw-swe; the deterministic `aw-swe` binary surfaces they name remain external.
 - Added the `create-project-document` skill for Business / Use and Technical / Build onboarding, with outline and page templates, presentation guidance, and an editable docs shell wireframe.
 - Added `install.ps1` to copy repository rules, skills, and subagent definitions into `~/.agents` and `~/.omp`, with preview mode, identical-file skipping, conflict detection, and backups before forced replacement.
