@@ -1,7 +1,7 @@
-# Task Result: <Task ID>
+# Task Result: <Work ID>
 
 **Sprint:** <Sprint ID>  
-**Task and acceptance criterion:** <Task ID and concise criterion>  
+**Work and acceptance criterion:** <work_id and concise criterion>  
 **Attempt:** <current attempt ID>
 **Review cycle / round:** <assigned cycle ID and round; round 3 needs Main's authorization reference; omit without evidence gate>
 **Criterion reference:** <current agreed requirements and any explicit owner-approved revision>
@@ -22,7 +22,8 @@
 
 ### Outcome
 
-- **Status:** `ready_for_review` / `implementation_complete` / `partial` / `blocked`
+- **Status:** `ready_for_review` / `implementation_complete` / `partial` / `blocked`  
+  *`implementation_complete` is a worker-local summary status, not a portable terminal result and never a PASS; the portable states are defined by `skill://implement-atomic-task`.*
 - **Observable result:** <what changed and what the evidence actually shows>
 - **Remaining criteria/blocker:** <none, or concise concrete detail>
 - **Changed files:** <paths and reasons>
@@ -30,6 +31,7 @@
 ### Verification
 
 - **Command or scenario and observed result:** <exactly what was run/observed, or `Not run` with the assignment reason>
+- **Criterion evidence:** <one row per assigned criterion: criterion ID → check run, observed result, evidence ref; add the digest of the report bytes where the bytes matter — a pointer without its digest does not bind evidence to a candidate>
 - **Regression test:** <actual result, or why no permanent test was warranted / was not assigned>
 - **Limitations:** <concrete evidence gap or `None`; documentation/workflow checks are instruction cross-reference checks, not invented automated tests>
 - **Targets versus observations:** <for numeric criteria: target, observed result and measurement conditions; distinguish unmet requirements from proposed targets>
@@ -44,7 +46,7 @@
 *Omit this section when no review or checkpoint was assigned. Do not copy another role's evidence into this worker-owned record.*
 
 - **Evidence review:** <assigned or not assigned; if assigned, reviewer-owned report path and verdict>
-- **Frozen-snapshot manifest:** <required only when a full-route checkpoint is planned; reviewer-owned manifest path, otherwise `Not required`>
+- **Freeze carrier:** <the one carrier assigned for this candidate: portable receipt ref, or reviewer-owned frozen-snapshot manifest path (required only when a full-route checkpoint is planned and the manifest is the assigned carrier), otherwise `Not required`>
 - **Full-route checkpoint:** <assigned or not planned; if assigned, executor-owned record path and observed status>
 - **Round outcomes / continuation:** <reviewer-owned outcomes, Main's round-3 authorization if granted, or owner decision required; approval reference for changed criteria or further cycles>
 

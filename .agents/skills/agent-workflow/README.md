@@ -3,7 +3,7 @@
 This directory carries the portable workflow skills owned by
 coding-agent-stacks (CAS): the coordination entry `agent-workflow/`
 (this skill, with its `references/`), the worker slice
-`aw-swe-implement-atomic-task/`, and this README. Installed through
+`implement-atomic-task/`, and this README. Installed through
 the CAS installer together with the rest of the tree; there is no
 separate bundle manifest.
 
@@ -26,8 +26,11 @@ provenance note in [`SKILL.md`](./SKILL.md)). Ownership split:
 | `.agents/skills/agent-workflow/references/roles.md` | `agent-workflow/references/roles.md` |
 | `.agents/skills/agent-workflow/references/evidence-and-checkpoint.md` | `agent-workflow/references/evidence-and-checkpoint.md` |
 | `.agents/skills/agent-workflow/references/omp.md` | `agent-workflow/references/omp.md` |
+| `.agents/skills/agent-workflow/references/omp/` (OMP adapter procedures, incl. `reviewed-snapshot-manifest.md`) | `agent-workflow/references/omp/` |
 | `.agents/skills/agent-workflow/README.md` | `agent-workflow/README.md` |
-| `.agents/skills/aw-swe-implement-atomic-task/SKILL.md` | `aw-swe-implement-atomic-task/SKILL.md` |
+| `.agents/skills/implement-atomic-task/SKILL.md` | `implement-atomic-task/SKILL.md` |
+| `.agents/skills/implement-atomic-task/references/omp.md` | `implement-atomic-task/references/omp.md` |
+| `.agents/skills/implement-atomic-task/references/_ARTIFACT_SUMMARY_TEMPLATE.md` | `implement-atomic-task/references/_ARTIFACT_SUMMARY_TEMPLATE.md` |
 
 No `bundle.json` is carried into CAS: the CAS installer
 (`install.ps1`) distributes the whole `.agents/skills/` tree, so a
@@ -88,7 +91,7 @@ home instead of the real one:
 There is no `aw-swe skills` marker/status for the CAS tree: verify
 an install by listing the installed files under
 `<trial-home>/.agents/skills/agent-workflow/` and
-`<trial-home>/.agents/skills/aw-swe-implement-atomic-task/` and, if
+`<trial-home>/.agents/skills/implement-atomic-task/` and, if
 bytes matter, comparing SHA-256 digests against the repository
 files. The deterministic scenario gates (`cargo xtask release-check
 workflow` / `workflow-bundle`) live in the aw-swe repository and run
@@ -178,7 +181,7 @@ definitions under `.omp/agent/agents/`, installed by `install.ps1`.
    ```
 
    Then list `<trial-home>/.agents/skills/agent-workflow/` and
-   `<trial-home>/.agents/skills/aw-swe-implement-atomic-task/` and
+   `<trial-home>/.agents/skills/implement-atomic-task/` and
    compare digests against the repository files where bytes matter.
    Presence of the installed files proves the copy, not role
    loading (see step 5). Never run any pilot command against the

@@ -30,4 +30,4 @@ Use the project’s own language, formatter, type and test settings. For new Pyt
 ## Conventions file
 
 - The worker brief always names the conventions path. The worker reads it before implementing; a missing file is a question to Main, not a license to improvise.
-- Reviewers check this rule explicitly (see `evidence-review-cycle.md`): file budget, phase-agnostic naming, portability, no history in code headers. Violations are findings, not style notes.
+- Reviewers check this rule explicitly (see `.agents/skills/agent-workflow/references/omp/evidence-review-cycle.md`): file budget, phase-agnostic naming, portability, no history in code headers. Violations are findings, not style notes.

@@ -5,7 +5,7 @@
 ### Added
 
 - Added the `drawio` protocol-1 verifier plugin (`plugins/drawio/`, DRAWIO-001 duplicate-cell-id-per-page check), transferred from aw-swe; consumed via `aw-swe plugin test` or copied into a project's `.swe/plugins/drawio/`.
-- Added the `agent-workflow` coordination skill and the `aw-swe-implement-atomic-task` worker slice (portable scope/criteria/route/authority contract, Light/Full gates, receipt-carrier evidence, pilot recipe and rollback), transferred from aw-swe; the deterministic `aw-swe` binary surfaces they name remain external.
+- Added the `agent-workflow` coordination skill and the `implement-atomic-task` worker slice (portable scope/criteria/route/authority contract, Light/Full gates, receipt-carrier evidence, pilot recipe and rollback), transferred from aw-swe; the deterministic `aw-swe` binary surfaces they name remain external.
 - Added the `create-project-document` skill for Business / Use and Technical / Build onboarding, with outline and page templates, presentation guidance, and an editable docs shell wireframe.
 - Added `install.ps1` to copy repository rules, skills, and subagent definitions into `~/.agents` and `~/.omp`, with preview mode, identical-file skipping, conflict detection, and backups before forced replacement.
 - Added `.omp/agent/config.example.yml` as an optional, shareable OMP agent config preset.
@@ -25,6 +25,7 @@
 
 ### Changed
 
+- Consolidated the workflow skills: `agent-workflow` is now the sole coordination entry and `implement-atomic-task` the sole worker entry (portable cores transferred from aw-swe); the former `omp-subagent-flows` procedures now live under `agent-workflow/references/omp/` and the former worker's OMP envelope under `implement-atomic-task/references/omp.md`. Upgrading retires the old installed skill files (backup-first); run the installer before any sync-from-home.
 - Consolidated OMP delivery into `worker`, `operator` and `advisor` responsibilities. Advice now covers planning and project decisions without a worker task.
 - Simplified shared rules and made rule loading consistent across roles. Plan-only requests stop at document handoff.
 - Bounded repeated Light attempts, preserved reusable verification evidence and required budget and commit-stack checks.

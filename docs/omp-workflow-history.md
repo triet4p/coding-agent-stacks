@@ -1,4 +1,6 @@
-# OMP Subagent Flows Change History
+# OMP Workflow History
+
+> Historical archive only. Entries describe past behavior and may be superseded; do not use this file to decide routing, authority, gates, or runtime procedures. Use the current `agent-workflow` and `implement-atomic-task` skills and their OMP adapters.
 
 Earlier entries are historical, not current dispatch policy. The 2026-10-11 contract supersedes conflicting Silver-default, uncertain-to-Gold, and universal review/checkpoint/deep-review rules.
 

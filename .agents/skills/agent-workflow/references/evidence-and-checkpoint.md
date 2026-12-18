@@ -80,10 +80,16 @@ PASS made under either carrier never transfers to changed bytes.
 ## Full route invariants
 
 - For material contract/risk work, a trusted base/head pair, or an
-  owner requirement. Sequence per task, never batched across tasks:
-  worker implements and verifies → candidate freezes → independent
-  evidence reviewer assesses → fresh operator checkpoints the exact
-  frozen candidate → caller reconciles the three verdicts.
+  owner requirement. Sequence per task; the evidence review is per
+  candidate and is never batched across tasks: worker implements and
+  verifies → candidate freezes → independent evidence reviewer
+  assesses → fresh operator checkpoints the exact frozen candidate →
+  caller reconciles the three verdicts. Narrow exception: one
+  pre-approved shared checkpoint may cover several tasks only after
+  every matching PASS, and only for the exact combined approved
+  bytes; if the assigned carrier tooling cannot prove that boundary,
+  select the fallback carrier before dispatch rather than assuming
+  support.
 - The Full worker never commits. Committing the candidate before the
   checkpoint is a route violation, not a shortcut to obtain a head
   commit for protected checks.
@@ -98,11 +104,14 @@ PASS made under either carrier never transfers to changed bytes.
   `commit_pending`. It is never cured by downgrading to Light,
   reusing the PASS for a corrected candidate, or treating the
   reviewer's report as the checkpoint record.
-- Two assessment rounds are the default allowance; rounds count
-  assessed candidates, not messages, and agent replacement never
-  resets the count. A third round requires the caller's explicit,
-  evidence-based authorization; exhausting the allowance without PASS
-  stops for the owner rather than passing on stale evidence.
+- The caller assigns the assessment allowance for the work; rounds
+  count assessed candidates, not messages, and agent replacement
+  never resets the count. Any round beyond the assigned allowance
+  requires the caller's explicit, evidence-based authorization;
+  exhausting the allowance without PASS stops for the owner rather
+  than passing on stale evidence. (A runtime adapter may set its own
+  default allowance; that default is adapter policy, not this
+  contract.)
 - No timer, heartbeat, or requirement that worker and reviewer be
   alive simultaneously belongs to this portable layer; the reviewer
   works on the frozen candidate, and liveness/watchdog concerns are
@@ -212,23 +221,17 @@ nothing here installs into or rewrites a live home.
 
 ## Completion conditions
 
-Work is complete for its capability when:
-
-1. Identity matches the assignment in force (including
-   `assessment_id`/`consultation_id` where assigned); stale,
-   duplicate, or out-of-scope results are not completions.
-2. Every assigned criterion has resolving, candidate-bound evidence
-   showing the observed result.
-3. Each assigned deterministic surface ran at its boundary, or its
-   absence is reported as incomplete with the missing input named.
-4. Gate outcomes came from their owners: reviewer disposition from
-   the reviewer, checkpoint from a fresh operator after a matching
-   PASS, machine verdicts treated only as evidence.
-5. Authority limits held throughout: no ungranted Git action, no
-   advisor dispatch without consent, no route self-change, no
-   evidence set narrowed to reach green.
-6. Findings/blockers and `next_action` are explicit whenever the
-   outcome is not a clean pass.
+The canonical completion checklist lives in the entry skill
+([`../SKILL.md`](../SKILL.md#completion-conditions)); this file does
+not keep a second numbered version. The binding rules above feed it:
+identity must match the assignment in force, every assigned criterion
+needs resolving candidate-bound evidence showing the observed result,
+each assigned deterministic surface must run at its boundary (absence
+reported as incomplete, with the missing input named), gate outcomes
+must come from their owners with machine verdicts treated only as
+evidence, authority limits must hold throughout, and
+findings/blockers with `next_action` are explicit whenever the
+outcome is not a clean pass.
 
 ## Refusal shapes
 

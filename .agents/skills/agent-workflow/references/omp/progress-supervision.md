@@ -6,6 +6,8 @@ Main reads this protocol when launching the first active flow attempt. Workers/r
 
 ## 1. Timer lifecycle
 
+Timer and reply IDs are OMP correlation fields resolved through Main's binding; they do not identify an evidence record.
+
 For one-shot read-only facts and advisory results, use completion events only, not messaging or timers.
 
 - For every active attempt capable of exchanging progress messages, start exactly one finite background shell timer with an adaptive observation interval of **10–45 minutes**. Use an existing finite async shell timer (for example, PowerShell `Start-Sleep` through Bash with async enabled) emitting task ID, attempt ID and timer-generation ID. This is an observation prompt, not a worker deadline or a reason to stop work.
@@ -28,7 +30,7 @@ Run this pass on every matched reply or blocker message, before deciding anythin
 2. **Classify:** progressing (evidence grows, blocker moves), stuck (a stall signal holds), or blocked (missing prerequisite, disputed gate, or no safe discriminating action exists).
 3. **Progressing:** continue silently. No probe, no facts operator, no message beyond the timer rhythm.
 4. **Stuck with a testable hypothesis:** send one targeted probe or discriminating check to the worker. At most one outstanding probe; the worker tests and reports back.
-5. **Stuck but missing a fact Main must not read directly:** dispatch one `operator` in facts mode under `references/operator.md` with a single question and explicit read scope. Use the pack to form the next probe, narrow, or escalation — never paste it raw into a worker brief. When the next step is an advisor consultation, keep the pack to attach to the advisor request instead.
+5. **Stuck but missing a fact Main must not read directly:** dispatch one `operator` in facts mode under `./operator.md` with a single question and explicit read scope. Use the pack to form the next probe, narrow, or escalation — never paste it raw into a worker brief. When the next step is an advisor consultation, keep the pack to attach to the advisor request instead.
 6. **Stuck needing fresh reasoning:** apply `advisor.md` for a qualified worker request or two consecutive stuck passes without a safe next action. Reuse cited evidence or obtain missing facts through Main. Explicit approval is mandatory. Worker verifies advice independently.
 7. **Blocked:** narrow the brief without dropping criteria, replace with handoff/history, or stop for the owner with criterion-versus-result evidence. Never spend probes, facts requests, or advisor consultations to evade an owner decision.
 

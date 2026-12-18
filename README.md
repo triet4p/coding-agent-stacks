@@ -77,7 +77,7 @@ If the installed payload under `$HOME` was edited directly, copy it back into th
 .\sync-from-home.ps1
 ```
 
-The script reads the same three roots in the opposite direction (home to repository), copies new or changed files, and skips identical ones. The home directory is never written to. Repo-only files that no longer exist at home are reported and left alone unless `-Prune` is passed. The local config (`~/.omp/agent/config.yml`) is never synced back; update `.omp/agent/config.example.yml` by hand when the shareable preset itself changes. Review the result with `git status`/`git diff` before committing.
+The script reads the same three roots in the opposite direction (home to repository), copies new or changed files, and skips identical ones. The home directory is never written to. Run the installer upgrade first: a stale home can reintroduce retired skill entries (`omp-subagent-flows`, `aw-swe-implement-atomic-task`) when syncing back, or overwrite updated role cards. Repo-only files that no longer exist at home are reported and left alone unless `-Prune` is passed. The local config (`~/.omp/agent/config.yml`) is never synced back; update `.omp/agent/config.example.yml` by hand when the shareable preset itself changes. Review the result with `git status`/`git diff` before committing.
 
 ## Palantir AI FDE
 
@@ -85,7 +85,7 @@ The [Palantir pack](palantir/README.md) is opt-in and is not included in normal 
 
 ## OMP workflow
 
-Main coordinates one implementation at a time, with at most three active subagents including descendants. The [flow](.agents/skills/omp-subagent-flows/SKILL.md) defines delegation and gates; [agent cards](.omp/agent/agents/) define responsibilities. All subagents read every direct rule file before work and apply only relevant rules.
+Main coordinates one implementation at a time, with at most three active subagents including descendants. The [flow](.agents/skills/agent-workflow/SKILL.md) (OMP procedures under its `references/omp/`) defines delegation and gates; [agent cards](.omp/agent/agents/) define responsibilities. Historical workflow changes are archived in [docs/omp-workflow-history.md](docs/omp-workflow-history.md). All subagents read every direct rule file before work and apply only relevant rules.
 
 - **Plan:** the planner owns scope and criteria. A plan-only request ends after document verification, not a build or trial implementation.
 - **Worker:** one implementation role for logic, design, diagnosis and integration. **Operator:** one explicit mode per dispatch: read-only facts, a known procedure, authorized Git or a fresh Full checkpoint. Facts never grant write authority.

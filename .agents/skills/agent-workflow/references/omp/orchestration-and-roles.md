@@ -1,6 +1,6 @@
 # Orchestration and Role Boundaries
 
-Read when planning or dispatching flow work, selecting a route or role, resolving authority, accepting results, or retiring a task. Main owns orchestration; this reference expands the compact rules in `SKILL.md`.
+Read when planning or dispatching flow work, selecting a route or role, resolving authority, accepting results, or retiring a task. Main owns orchestration; this is the OMP adapter procedure under [`../omp.md`](../omp.md), which maps the portable contract in [`../../SKILL.md`](../../SKILL.md) onto this runtime.
 
 ## Scope, planning and context
 
@@ -20,6 +20,8 @@ For a requested batch without existing role choices or auto-routing authority, a
 
 Planning delegation is automatic, not a routing ask. Obsolete `task`/`hard-task` roles and the bundled generic OMP `task` are not flow roles. Honor configured overrides via the runtime; dispatch by explicit role without pre-reading definitions or claiming an unobserved override. The installed flow roles are asynchronous/non-blocking; if the runtime reports inline execution or no async manager, stop and surface it rather than switching to blocking execution.
 
+Portable route, authority, transition, and completion semantics live in [`../../SKILL.md`](../../SKILL.md) (## Route choice, ## Authority defaults to none, ## Common output and state transitions, ## Completion conditions), and capability limits in [`../roles.md`](../roles.md). The OMP-specific asks, defaults, and mechanics below never redefine them.
+
 ## Concurrency and role ownership
 
 - Keep at most three active subagents total, including planner, workers, reviewers, advisors, operators and checkpoint executors. Run one sprint implementation task at a time. Main retains dispatch authority; only `researcher` may spawn children, and only `operator` (facts or non-mutating procedure only) or `researcher` within its research scope. Descendants count toward the cap. All other roles, including operators, cannot spawn.
@@ -33,7 +35,7 @@ Planning delegation is automatic, not a routing ask. Obsolete `task`/`hard-task`
 
 ## Dispatch and result acceptance
 
-Use a unique dispatch_id for every call item, including research children. Put the following header on the first line of each task string, then the bounded brief. Keep the runtime name short and CamelCase, e.g. QualificationAttempt46. Do not invent tool parameters.
+Use a unique dispatch_id for every call item, including research children. Put the following header on the first line of each task string, then the bounded brief. Keep the runtime name short and CamelCase, e.g. QualificationAttempt46. Do not invent tool parameters. When you choose the runtime name yourself, first check it is not already borne by a live attempt; on a collision add the next ordinal suffix, and never reuse a live attempt's name. When you do not choose one, use the runtime-generated name as-is.
 
     task_key=S8|13|Qualification|46;intent=implement;dispatch_id=D46;parent_dispatch_id=ROOT
 
@@ -41,12 +43,20 @@ Use sprint | task | concern | attempt ordinal, with separate numeric fields even
 
 Before dispatch check pending cutovers. Before any replacement record which pending changes could retire this output, especially long efforts (~200 turns); stop for owner direction if viability is unclear. Apply the task-wide Light limit in replacement-and-handoff.md before respawning.
 
-Brief a fresh worker with task/attempt IDs, criteria, scope, route/gates, role/basis, conventions path, relevant history and explicit repository/Git/worktree/ref or non-project output root. State commit permission or its absence. For an assigned review include cycle/round and `evidence-review-cycle.md`; worker stays active at `ready_for_review`. Require a summary only for assigned gates or meaningful evidence preservation; specify its repository-local path. Keep the task `[~]` until criteria and gates are met.
+Brief a fresh worker with portable `work_id`/`attempt_id` (plus `assessment_id` where assigned; runtime task/agent/job IDs ride Main's binding in the dispatch channel only), criteria, scope, route/gates, role/basis, conventions path, relevant history and explicit repository/Git/worktree/ref or non-project output root. State commit permission or its absence. For an assigned review include cycle/round and `evidence-review-cycle.md`; worker stays active at `ready_for_review`. Require a summary only for assigned gates or meaningful evidence preservation; specify its repository-local path. Keep the task `[~]` until criteria and gates are met.
 
-For review, Main supplies criterion, artifact/history and repository/ref pointers and paired runtime IDs. Worker and reviewer communicate directly; Main receives compact transitions. A `ready_for_review` signal allows review to launch but is not completion or PASS. For non-task advice match consultation and scope instead of worker IDs. Accept a final worker, reviewer or executor result only when completed and matching current task, attempt and agent IDs; reviewer results also match authorized cycle/round and criterion. Progress, delivery receipts, partial handoffs and timer events are never completion or gate verdicts. `changes_requested` consumes that assessment with `advance: false`; duplicate/stale outcomes never change counts. Invalidate cancelled/replaced attempts and ignore their late events. Only a completed reviewer verdict establishes PASS/FAIL; task acceptance also requires worker completion.
+For review, Main supplies criterion, artifact/history and repository/ref pointers and paired runtime IDs. Worker and reviewer communicate directly; Main receives compact transitions. A `ready_for_review` signal allows review to launch but is not completion or PASS. For non-task advice match consultation and scope instead of worker IDs. Accept a final worker, reviewer or executor result only when completed and matching the current portable assignment through Main's OMP binding (work/attempt, assessment where assigned, scope, candidate; runtime sender matched separately); reviewer results also match authorized cycle/round and criterion. Progress, delivery receipts, partial handoffs and timer events are never completion or gate verdicts. `changes_requested` consumes that assessment with `advance: false`; duplicate/stale outcomes never change counts. Invalidate cancelled/replaced attempts and ignore their late events. Only a completed reviewer verdict establishes PASS/FAIL; task acceptance also requires worker completion.
 
 Main processes delivered job/message events; never poll or use eval wait/barriers. `functions.wait` is only for an event when otherwise blocked. Stay quiet after async dispatch while agents run. Main interruption is not job cancellation; use explicit cancellation when stopping a job. Do not promise detached-job durability across process exit.
 
 ## Completion
 
-Main accepts light work without an assigned gate from the matching completed worker result plus specific verification evidence. Assigned review is binding; on PASS release the worker to finish, preserving the reviewed source. A full-route checkpoint is distinct from PASS. Deep-review findings reopen work under existing review counts. Main marks `[x]` only when acceptance/material verification and every assigned gate, commit, checkpoint and deep review are satisfied. Apply `~/.agents/rules/docs-sync.md`; the plan carries status/outcome link. Verified light work may finish uncommitted if no commit was assigned; failed/unavailable assigned commit remains `commit_pending`. Stop or cancel jobs that must not continue.
+Main accepts light work without an assigned gate from the matching completed worker result plus specific verification evidence. Assigned review is binding; on PASS release the worker to finish, preserving the reviewed source. A full-route checkpoint is distinct from PASS. Deep-review findings reopen work under existing review counts. Main marks `[x]` only when acceptance/material verification and every assigned gate, commit, checkpoint and deep review are satisfied. The plan carries status/outcome links. Verified light work may finish uncommitted if no commit was assigned; failed/unavailable assigned commit remains `commit_pending`. Stop or cancel jobs that must not continue.
+
+## Records and completion bookkeeping (OMP)
+
+Resolve the repository and artifact root from the assignment, never from this skill or cwd. Keep records under the assigned project's `artifacts/` root (or an explicit non-project output root); never use `local://`, another project's artifacts, or a home log. Plans stay concise: status, durable decisions/blockers, and outcome links only — never execution logs or supervision state. Main owns plan status/outcome links and its separate supervision state; each worker, reviewer, and checkpoint executor owns its own record. The worker record follows `skill://implement-atomic-task/references/omp.md`.
+
+Every subagent enumerates and reads every regular file directly under `~/.agents/rules/` before substantive work, including newly added files; apply only relevant rules by precedence and report conflicts or inaccessible files to Main. Never include model/provider names, selectors, or effort values in authored records.
+
+Apply `~/.agents/rules/docs-sync.md` before marking a task complete. Main marks `[x]` only after acceptance, material verification, and all assigned gates/commits/checkpoints are satisfied. No optional artifact, review, checkpoint, or deep review becomes a prerequisite unless assigned.

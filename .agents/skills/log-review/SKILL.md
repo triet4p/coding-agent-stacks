@@ -52,7 +52,7 @@ Expected: <the desired behavior>
 
 - **From:** The observing agent, not the agent being reviewed.
 - **Session:** Make a best-effort attempt (session ID, attempt ID, or task reference); write `unknown` rather than guessing.
-- **Scope:** Name the exact skill and section — "omp-subagent-flows skill, progress-timer probe wording" not "the flow".
+- **Scope:** Name the exact skill and section — "agent-workflow OMP adapter, progress-supervision timer wording" not "the flow".
 - **Detail:** Describe what you observed — the concrete behavior, message, or outcome. One issue per file; split distinct observations.
 - **Expected:** Describe the behavior you wanted, concretely enough that a future edit can implement it — not generic wishes.
 - Detail, Scope and Expected are immutable once written. Metadata fields (From, Datetime, Project, Session) may be corrected, but only with user-supplied values — never invent them. If an issue is later fixed, leave the review file in place.

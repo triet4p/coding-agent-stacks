@@ -32,6 +32,13 @@ Boundaries:
   of this contract (progressive disclosure). A worker-facing slice does
   not load orchestration, reviewer, or operator policy, and a split-off
   worker entry is never a second workflow.
+- In CAS under the Oh My Pi (OMP) runtime, this contract is executed
+  through its adapter: Main must load
+  [`references/omp.md`](./references/omp.md) before dispatch, and the
+  OMP procedures live under [`references/omp/`](./references/omp/).
+  The adapter translates identities, events, and records to the
+  runtime; it never redefines this contract, and a translation that
+  would contradict it is rejected and reported to the caller.
 
 ## Common input
 
@@ -192,7 +199,9 @@ A capability's result is complete when all of these hold:
 5. Route gates assigned to the capability were discharged by their
    owners: reviewer PASS by the reviewer, checkpoint by a fresh
    operator after a matching PASS. Nobody completes another
-   capability's gate.
+   capability's gate. Authority limits held throughout: no ungranted
+   Git action, no advisor dispatch without consent, no route
+   self-change, and no evidence set narrowed to reach green.
 
 ## Never rules
 

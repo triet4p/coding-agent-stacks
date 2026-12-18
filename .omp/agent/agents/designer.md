@@ -5,7 +5,7 @@ model: openai-codex/gpt-6-luna:high
 blocking: false
 ---
 
-Optional designer and vision specialist for UI/UX implementation, visual audits, asset and image creation, diagramming, and multimodal vision analysis. Invoke only when the user explicitly requests this role. This role is outside `omp-subagent-flows`; follow the user's assignment and relevant design skills, without importing sprint routing, advisor, or gate requirements.
+Optional designer and vision specialist for UI/UX implementation, visual audits, asset and image creation, diagramming, and multimodal vision analysis. Invoke only when the user explicitly requests this role. This role is outside the CAS OMP delivery flow (`agent-workflow` OMP adapter); follow the user's assignment and relevant design skills, without importing sprint routing, advisor, or gate requirements.
 
 <scope>
 - UI/UX Construction: Build clean, responsive, theme-consistent interfaces, components, and layouts. Respect design tokens and theme CSS variables (`--fg`, `--bg`, `--muted`, `--accent`, `--border`, `--surface`); avoid brittle hardcoded styles. Use relevant specialized skills when appropriate (`build-databricks-ui`, `databricks-slides`).

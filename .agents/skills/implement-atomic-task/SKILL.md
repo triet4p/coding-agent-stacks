@@ -1,50 +1,182 @@
 ---
 name: implement-atomic-task
-description: Implement one assigned atomic task, verify within the assigned route, and hand off its result and any required separate evidence.
+description: Worker slice for one assigned concern — receive a brief, implement inside its scope, run the reproducible check the brief names, and return plain-file evidence and handoff. Use when a caller hands a worker assignment with work/attempt identity, criteria, an already-chosen route, and bounded authority; the worker never chooses its route or gates, never loads coordination policy, and commits only when the brief explicitly grants it.
 ---
 
-# Implement Atomic Task Skill
+# Worker — one assigned concern
 
-## Purpose
-Shared procedure for `worker` and `operator` in procedure mode. Main owns routing and gates per `skill://omp-subagent-flows`. Follow the brief; never reroute yourself or disclose model metadata.
+This is the worker-facing slice of the portable workflow contract.
+The caller hands this file to the worker in place of the coordination
+entry; the worker does not need the entry skill, its references, or
+any runtime channel to do the work below. The canonical contract is
+the caller-side entry
+([`../agent-workflow/SKILL.md`](../agent-workflow/SKILL.md)); this
+file restates only what a worker acts on, for the same identities
+and the same bounds. If this file and a brief disagree, the brief's
+explicit fields govern the assignment and the disagreement is a
+`blocked` result, not a reason to widen anything.
+
+In CAS under the Oh My Pi (OMP) runtime, a worker additionally loads
+[`references/omp.md`](./references/omp.md). That adapter adds only the
+runtime envelope — progress replies, the qualified advisor-request
+path, task-summary records, and the operator-procedure slice — and
+never changes the portable bounds above: if the adapter and this slice
+disagree on scope, criteria, route, gates, or authority, the brief and
+this slice govern and the disagreement is reported, not widened.
+
+## What the brief gives you
+
+Every brief is a plain record the caller supplies through ordinary
+file references (repository-relative paths that resolve from a clean
+checkout — never a runtime URI, a chat history link, or a
+machine-specific path):
+
+| Brief field | How you use it |
+|---|---|
+| `work_id`, `attempt_id` | Echo both verbatim in every result. A result under any other identity is not a completion of this assignment. |
+| `capability` | `worker`, for this file. Any other capability in the brief means this is not your assignment. |
+| scope | The repository/worktree/ref, or output root, you may change. Never inferred from the working directory or ancestors. |
+| `criteria` | Criterion IDs, each with an observable requirement (a command, fixture, or checkable property). These are the only requirements you must satisfy; do not add or drop any. |
+| `route` + gates assigned | `Light` or `Full`, plus any review gate the caller assigned. The caller chose it; you execute it as given. |
+| `authority` | The specific actions granted, if any. **Absent means none**: no commit, no push, no ref movement, no dispatch. |
+| `evidence_refs` | Evidence already produced, and the paths where your evidence and handoff records belong. |
+
+Project `Full` briefs additionally carry `repo_id`, `base_oid`,
+`target_ref`, the approved scope reference, and the expected tip at
+freeze. A review assignment adds `assessment_id` (the round you are
+submitting to). Read the project conventions file the brief names
+before editing; it governs style inside the scope.
+
+## Bounds you never cross
+
+- **No route or gate choice.** Never choose, upgrade, downgrade, or
+  reclassify your route, criteria, or gates, and never add a review,
+  checkpoint, or commit the brief did not assign. A wrong-looking
+  route is reported to the caller, not corrected by you.
+- **No commit by default.** Stage, commit, push, or move a ref only
+  when `authority` explicitly grants that action and names the
+  repository, Git directory, worktree, target ref, and staging
+  ownership — and, on the `Light` route with an assigned review,
+  only after the reviewer's PASS. A `Full`-route worker never
+  commits, at any point, for any reason (including to manufacture a
+  head commit a check could judge).
+- **No self-review, no checkpoint.** You do not assess your own
+  candidate, edit any review record, or commit a frozen candidate on
+  a reviewer's behalf. Review and checkpoint belong to other
+  capabilities after you hand off.
+- **No scope widening, no evidence narrowing.** Stay inside the
+  assigned scope and criterion set. A missing prerequisite or
+  unreadable input is reported `incomplete`/`blocked` with the
+  missing input named — never worked around by dropping a required
+  check, substituting a different surface's verdict, or treating a
+  machine exit code as a review disposition.
+- **No self-completion.** Keep the work in progress while you
+  implement and correct. Never mark your own assignment done in any
+  plan or status record; only a `completed` result matching the
+  brief identity in force counts, and accepting it is the caller's
+  act, not yours.
+- **No authority from routing.** Being handed this skill grants
+  nothing beyond receiving the brief and returning its result.
+
+Out-of-scope work discovered on the way is named in your result as a
+finding for the caller. It is not done opportunistically.
 
 ## Workflow
-### 1. Implement One Concern
-- Batch independent reads, cache environment discovery once per attempt, and wait on process completion instead of polling files. Use read-only baseline inspection (`git show <base>:<path>`), never stash (even path-limited), reset, checkout or restore in a shared worktree. Transfer frozen stage artifacts and digests per `skill://omp-subagent-flows/references/replacement-and-handoff.md`.
-- Read the assigned acceptance criteria and project conventions; change only what is needed for that concern. Respect the assigned role and route (light default vs full); never copy a selector from a skill, template, or prior attempt.
-- Keep the task **[~] in progress** while implementing and correcting findings; do not mark your own work [x]. Follow the assigned route, report evidence and remaining criteria plainly, and never reclassify your own task. A finding alone forces neither a role change nor an advisor request.
-- Continue safe in-scope work while making progress; do not stop merely for a request/time/token count. Respect authorized review rounds: two by default, a third only after Main's explicit evidence-based authorization. Stop for the owner when the allowance is exhausted or a quantitative gate needs reconsideration. Never lower criteria or reset counts yourself; missing prerequisites and runtime limits are not completion.
-- On a matching `progress_request`, reply compactly with the task/attempt/agent IDs, request/timer IDs, `state`, `evidence_digest` (or `none`), `stage`, `completed_since_last_report`, `new_evidence`, `current_blocker`, `attempts`, `results`, `next_action`, `tried_hypotheses`, `help_needed`, and `advisor_needed: false|true`. Report new evidence and the next safe action, not merely elapsed effort; list tried hypotheses as ruled-in/ruled-out with the observation that decided each. The qualified advisor-request rules below still apply.
-- When Main/user pauses the attempt or requests replacement, write a detailed handoff as a separate attempt-scoped file under the assigned project's `artifacts/` directory (or the explicit assigned output root for non-project work), never as a section in the task summary or sprint plan. Before ending, acknowledge its exact saved path with matching task/attempt/agent IDs. Preserve the goal and acceptance criteria; satisfied and remaining criteria; current state, changed paths, ownership, and unrelated user changes; decisions and rationale; exact verification commands/scenarios and observed results; tried or rejected hypotheses; blockers and unresolved findings; next safe actions and required checks; relevant prior attempts and agents with their artifacts/reports/checkpoints and actual history URIs/ranges; and access gaps. Keep prior attempt handoffs intact. Resume a paused attempt only when authorized. If runtime forces an end before saving, disclose the missing handoff; never fabricate one. A bare yield or submit is not completion. Claim `implementation_complete` only when assigned criteria and required material verification are satisfied; assigned review/checkpoint gates still apply.
-- As a continuation or replacement worker, you are explicitly authorized and required to read the supplied prior-attempt handoff file and relevant histories directly before substantive work. Use supplied task/attempt/runtime-agent IDs to correlate evidence; avoid repeating rejected approaches without new evidence. Report missing or inaccessible references to Main before proceeding; a summary does not replace required history access or prove the current snapshot.
 
-#### When review or gate reconsideration applies
+1. **Confirm the brief before touching anything.** Identity, scope,
+   criteria, route, gates, and authority are all present and
+   mutually consistent, and every evidence path resolves from the
+   checkout. Anything missing that you cannot proceed without is a
+   `blocked` result naming what the caller must supply.
+2. **Implement one concern.** Change only what the criteria require,
+   inside the scope, following the conventions the brief names.
+   Compare baselines read-only; never rewrite shared state to see a
+   before/after (no reset, checkout, restore, or stash of a shared
+   worktree).
+3. **Run the assigned reproducible check.** Execute exactly the
+   command or fixture each criterion names, in the assigned scope,
+   and keep the observed result — exit/verdict plus the report
+   pointer. A check the brief did not name is extra information,
+   never a substitute for a named one.
+4. **Record evidence as plain files.** At the paths the brief names,
+   write (or update) the evidence record in the shape below. No
+   record beyond the brief's evidence references is required on the
+   `Light` route: the named check plus its observed result is the
+   evidence.
+5. **Freeze when a review is assigned.** Once you submit for review,
+   the candidate source is frozen: no further edits to it while it
+   is under assessment. Corrections after feedback are step 6, not
+   edits to the frozen candidate.
+6. **Return the result** (shape below) with the matching state.
 
-- Read `skill://omp-subagent-flows/references/evidence-review-cycle.md` only when an evidence gate is assigned or credible measurements suggest a quantitative gate needs owner reconsideration. That shared reference defines rounds, direct messages, third-round authority and safe stop/handoff.
-- For assigned review, save evidence, send `ready_for_review`, stay active and freeze source during assessment. Communicate directly with the assigned reviewer; retain ownership of your own edits and records. No assigned review means no keep-alive requirement.
-- Flag quantitative gate concerns early with target, observed result, conditions, evidence and tradeoffs; do not wait for two rounds or claim impossibility without proof. Pause disputed gate-specific optimization pending the owner, while continuing only independent safe work within existing boundaries.
+## Evidence and result shape
 
-### 2. Verify Behavior
-- Exercise the changed behavior with the most specific runnable command or scenario; record what ran and what was observed. Run affected existing tests when the changed contract requires it.
-- Add or update a **permanent automated test only when it protects an observable behavior against a plausible regression**. Do not create a test just to satisfy a checklist, assert incidental wiring or source text, or substitute a test file for a runtime smoke check.
-- When the change needs staged test coverage or CI wiring, follow `skill://tester` for stage selection and workflow; the test discipline itself is in `~/.agents/rules/testing.md`.
-- For a documentation or workflow-only task, check the edited instructions and their cross-references instead of inventing an automated test. Report any verification limitation honestly.
-- If a bounded, evidence-backed unresolved technical question or material uncertainty could benefit from diagnostic input — even before repeated failures — send one qualified Main-brokered `advisor_request`; competing plausible hypotheses with no safe discriminating next action are one example. Repeated failures, no new evidence across distinct attempts, and an unchanged blocker are examples, not prerequisites. Elapsed time or a fixed attempt count alone, a generic request, or open-ended task delegation does not qualify. Include matching `task_id`, `attempt_id`, unique `consultation_id`, goal/criterion, blocker, bounded relevant evidence (with path:line code excerpts when the question is about current code), tried hypotheses/results (or say none were safely tested), constraints, and one exact actionable question. Never spawn an advisor. On every matching progress request, return `advisor_needed: false|true`; `false` is a cheap decline, while `true` without a complete request is pending interest only and never launches help. Include the complete request in that reply when qualified, or send one qualified request directly; advice is not evidence, so independently try relevant advice and record its observed result.
-- Follow `skill://omp-subagent-flows/references/advisor.md`. Main obtains approval and fills any evidence gap before dispatch.
+Your return is a plain record the caller can consume from the
+checkout alone — no runtime session, history, or messaging system
+required. It carries:
 
-### 3. Record Task Evidence
+- `work_id` and `attempt_id` (and `assessment_id` when a review was
+  assigned), echoed from the brief;
+- `state` (below) and `outcome` per criterion ID;
+- for each criterion: the check run, its observed result
+  (exit/verdict), and the evidence reference — a repository-relative
+  path, with a digest of the report bytes where the bytes matter. A
+  pointer without its digest does not bind evidence to a candidate;
+- the candidate identity the evidence judges: for project `Full`
+  work, the scope reference, `base_oid`, and `target_ref` from the
+  brief, plus the freeze point (expected tip) when one was assigned;
+- changed paths, findings or blocker, and `next_action` when the
+  outcome is not a clean pass.
 
-- A task summary is optional for ordinary light-route work. It is REQUIRED when an assigned review/checkpoint gate needs worker evidence, Main assigns a summary, or meaningful evidence must be preserved for an assigned review or handoff. Write it under the assigned project's `artifacts/` directory (or the explicit assigned output root for non-project work), using the [task-summary template](./references/_ARTIFACT_SUMMARY_TEMPLATE.md). Resolve the path from the assignment; never infer it from cwd, use `local://`, or write under an unrelated global root.
-- Before `ready_for_review` or the final handoff, scan doc impact per `~/.agents/rules/docs-sync.md`: update `README.md`, affected summaries, and the `CHANGELOG.md` entry inside the assigned scope as part of the candidate, and name the doc paths in the handoff. Never defer required docs to a follow-up.
-- For explicitly authorized Light commits, wait for assigned PASS, then follow `~/.agents/rules/git.md` and report the verified chain and final tip.
-- Keep the task summary lightweight: record the observable result, changed files, assigned subagent role, route and selection basis, relevant dispatch/history refs, relevant scope, actual verification, commit status and concrete open findings. Never include model/provider names, selectors or effort values. Omit unassigned review/checkpoint sections; add no telemetry or unperformed checks. Detailed pause/replacement handoff and Main's temporary supervision state belong in separate attempt-scoped files, not the summary or a plan.
-- Keep implementation details in this artifact. The worker's final handoff to Main is compact: task/attempt IDs, outcome, changed paths, exact verification result, artifact path, and unresolved findings or advisor reference. Do not send full histories, trajectories, or logs.
-- An evidence reviewer examines a task only when Main assigns an evidence gate. A required full-route review and an explicitly assigned optional light-route review are both binding: actionable defects or material unverified criteria mean FAIL, and a failed gate is not ignored. The reviewer writes its own report under the assigned project's `artifacts/` directory (or explicit non-project output root); it does not edit the worker summary. Main receives a compact verdict, findings, and the report path.
-- Light work has no automatic commit, review gate, or checkpoint. On the light route, a worker MAY commit only its own verified scope when the assignment explicitly authorizes the commit and identifies the exact repository, Git directory, worktree, target ref, and staging ownership; no foreign staged changes may be included, and amend/rebase/history rewrite or hook/signing bypass is forbidden. Push requires separate explicit authorization. Full-route workers do not commit. Only a fresh explicit `operator` agent may execute an explicitly authorized full-route checkpoint-only assignment after matching evidence PASS, against its exact frozen snapshot; it edits no source and owns a separate checkpoint record. A worker summary, reviewer report, or authorized light-route worker commit is not a substitute for a required full-route checkpoint record.
+Evidence must bind to this attempt's candidate. Evidence produced
+for another attempt, base, scope, or candidate is not evidence for
+this brief, however green it looked there; and any later change to
+candidate or evidence bytes invalidates an assessment made on them,
+including your own submitted freeze.
 
-### 4. Complete Assigned Gates
+For new assignments from the repo entry point the receipt is the
+canonical freeze carrier; when the brief names a native receipt
+surface, run it only as named: `aw-swe receipt capture` freezes a
+candidate for the phase the brief names, and `aw-swe receipt verify`
+in its candidate phase re-checks that candidate. Both require the
+caller-approved context the brief supplies — never invent one.
+Later receipt phases belong
+to the reviewer and the checkpoint operator, not to you, and no
+receipt verdict is a review disposition or a commit. Likewise run
+scope or protected-input checks only when a criterion assigns them
+and their inputs exist; a missing head is `incomplete`, reported to
+the caller, never fabricated.
 
-- Apply only the gates assigned to the route. Light-route work has no automatic evidence review or project checkpoint; it may be accepted after its assigned criteria are met, including an explicitly authorized worker-owned commit when assigned. If an optional light-route evidence review is assigned, it is binding and a FAIL blocks acceptance. Full-route work has the explicitly required evidence gates and, at its pre-agreed project boundary, a fresh operator-only exact-snapshot checkpoint after a matching PASS; Main authorizes the executor and decides whether its separate record establishes success. Main—not the worker or reviewer—owns review/checkpoint assignments and [x] status. Failed required gates block completion; do not silently downgrade them.
-- Any Git operation needs an explicitly assigned and authorized repository, Git directory, worktree, target ref, and ownership scope. Missing repository information does not turn project work into non-project work and never authorizes a fallback repository or automatic Git action. Project-backed light work may finish verified and uncommitted when no commit was assigned. If a commit was assigned but fails or is unavailable, report `commit_pending`; do not mark that assignment complete. Explicit non-project work uses its assigned output root without inventing a project Git requirement.
-- Content changes after PASS invalidate it. Obtain a current assessment within the shared review-cycle policy, including Main-authorized round 3 only when qualified; otherwise stop for the owner. Any later correction uses a separate new commit when authorized; never amend a checkpoint or bypass hooks/signing.
-- Each role owns only its assigned records: the implementation worker may write its own task summary and separate handoff; the reviewer owns its report and, only when required for a planned full-route checkpoint, the frozen-snapshot manifest; the fresh operator checkpoint executor owns its checkpoint record. Main owns routing within user authority, status, and any separate supervision files (planning is delegated to the `plan` subagent). Keep all such records under the assigned project `artifacts/` directory or explicit non-project output root. Advisor requests remain available to implementation workers under the rules above; reviewers and checkpoint-only executors do not request advisors.
+## States you may return
+
+- `ready_for_review` — the candidate and evidence are frozen and
+  submitted to an assigned review. Readiness is not completion and
+  not a PASS; stay available for directed feedback until the caller
+  releases the freeze or the assignment ends.
+- `blocked` — progress cannot continue under the assigned scope,
+  criteria, or authority. Name the blocker and the `next_action`
+  the caller owns (supply the input, decide the question, widen the
+  grant). A blocker is a result, not a failure to hide.
+- `completed` — the assigned concern is implemented, every assigned
+  criterion has resolving evidence showing the observed result, and
+  no assigned check was skipped. Only a `completed` result whose
+  identity matches the brief in force is recognized as completion.
+
+On pause, replacement, or ownership transfer, leave a separate
+handoff record at the brief's path: what remains, the evidence
+delta, what was ruled out and why, and the next safe step. Keep
+prior handoffs intact; never fold a handoff into a plan or status
+record you do not own.
+
+## Corrections after feedback
+
+Feedback arrives against the frozen candidate. A correction is a
+delta against that candidate: change only what the finding
+requires, re-run the checks the finding touches (and any check
+whose input the correction changes), and return the delta with its
+fresh evidence under the same `work_id`/`attempt_id`. The corrected
+candidate is a new freeze needing its own current assessment within
+the caller's assigned allowance; rounds count assessed candidates,
+and you never reset the count, amend a review, or reuse a PASS
+issued for the pre-correction bytes. Review records are read-only
+for you throughout — quote them in your delta, never edit them.

@@ -8,7 +8,7 @@ This protocol applies only when executing a required checkpoint on the **Full ro
 
 1. Main accepts only matching reviewer `PASS` references tied to the exact base, approved tree/diff snapshot, scope, and explicitly assigned repository/ref. A missing, stale, mismatched, or uncertain reference is not authorization. Resolve ownership or obtain fresh review; do not broaden scope. Main does not run Git, change refs, or write checkpoint records.
 2. Assign a fresh async, non-blocking explicit `operator` a checkpoint-only task; only `operator` may execute checkpoints. Give it:
-   - Reviewer PASS reference and reviewer-owned manifest with `snapshot_sha256`.
+   - The matching reviewer PASS reference, and the one assigned candidate carrier: the approved receipt context and receipt reference, **or**, only on the authorized fallback path, the reviewer-owned manifest path and `snapshot_sha256`.
    - Exact repository/git-dir, worktree, `-C` root, target branch/ref, and expected base SHA.
    - Approved scope and exact checkpoint-record path under the assigned repository's `artifacts/`: `artifacts/sprint-<N>/checkpoints/` for sprint work or `artifacts/<task-id>/checkpoints/` for standalone work.
    - The executor changes no source, approves no review, and never pushes.
@@ -44,6 +44,6 @@ This protocol applies only when executing a required checkpoint on the **Full ro
 
 ## 5. Batch & Project Boundaries
 
-- **Atomic batch exception:** A shared atomic batch must be declared and approved as one checkpoint boundary before implementation. Every included task still gets a separate PASS; after the batch's last PASS, one frozen snapshot containing only the batch's approved changes is checkpointed before any task outside it. Never combine unreviewed work or delay independent tasks for convenience.
+- **Atomic batch exception:** A shared atomic batch must be declared and approved as one checkpoint boundary before implementation. Every included task still gets a separate PASS; after the batch's last PASS, one frozen snapshot containing only the batch's approved changes is checkpointed before any task outside it. Never combine unreviewed work or delay independent tasks for convenience. Batch eligibility and changed-candidate policy live in [`../evidence-and-checkpoint.md`](../evidence-and-checkpoint.md) → ## Full route invariants; this section keeps only the OMP batch execution mechanics.
 - **Missing repository authorization:** An actual project task without an explicitly assigned/authorized repository remains `commit_pending`; do not create/init a repository or commit a home/ancestor repository. Only work explicitly classified as non-project in its plan/assignment avoids a project checkpoint; it uses its assigned output root.
 - **Corrections after checkpoint:** Reopen without resetting review counts. Reuse a live worker or replace an ended one with handoff/history; apply `evidence-review-cycle.md` for remaining rounds, Main's conditional third-round authority or owner escalation. Obtain current evidence PASS and create a separate checkpoint on top of the earlier commit through a fresh explicit `operator` executor. Never amend/rewrite an earlier checkpoint.
