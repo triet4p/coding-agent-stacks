@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "aw-swe-catalog/SKILL.md",
+      "sha256": "63769f461c3fb001556134a092aaff712eaa2e4c949ddee8258bf8623e59cc5f"
+    },
+    {
+      "path": "aw-swe-check/SKILL.md",
+      "sha256": "a78db4968ff647acf77526e7d8c6401bcf8c6f96dfd186d02ee1980528d84107"
+    },
+    {
+      "path": "aw-swe-check/references/protected-inputs.md",
+      "sha256": "abf922af9314874e310263e2de83989aabbc8fad8e0b6bf74462755f4ba28362"
+    },
+    {
+      "path": "aw-swe-cli/SKILL.md",
+      "sha256": "3dbbf07a9683f861c496ca530c7cd82614471263025ff94c3f116eaca0045faf"
+    },
+    {
+      "path": "aw-swe-plugin/SKILL.md",
+      "sha256": "b378a300690e2256666f524c1da436b6e985b8b0fbff60ec1e05a1c392e4893d"
+    },
+    {
+      "path": "aw-swe-receipt/SKILL.md",
+      "sha256": "e16f94810260f497df30730e6a251734de836c74a5b24adae8169ef38612f5e0"
+    },
+    {
+      "path": "aw-swe-receipt/references/phases.md",
+      "sha256": "5a86dca622de4c958395826d2bac9ad29fb8a6afc9bdfeebd11e0075437ac5fe"
+    },
+    {
+      "path": "aw-swe-scope/SKILL.md",
+      "sha256": "49012c85b7d572f7f954cdc057b8323cc1a517da98d4980e3b98a32fc92d699f"
+    },
+    {
+      "path": "aw-swe-skills-distribution/SKILL.md",
+      "sha256": "71f81b8bee618ccd08e7b833b041c6a86bb24a43466d7b2944a12a03fa9014d5"
+    }
+  ]
+}
